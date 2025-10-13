@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Customer Support Assistant 💬</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --bg: #f5f7fb;
+      --bot-msg: #e5e7eb;
+      --user-msg: #dbeafe;
+      --text-dark: #1e293b;
+      --text-light: #64748b;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: var(--bg);
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .chat-container {
+      width: 420px;
+      height: 640px;
+      background: white;
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+      overflow: hidden;
+      animation: fadeIn 0.5s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.98); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .header {
+      background: var(--primary);
+      color: white;
+      padding: 15px;
+      text-align: center;
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .header img {
+      width: 24px;
+      height: 24px;
+    }
+
+    .chat-box {
+      flex: 1;
+      padding: 15px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .message {
+      max-width: 80%;
+      padding: 10px 14px;
+      margin: 8px 0;
+      border-radius: 16px;
+      line-height: 1.4;
+      position: relative;
+      animation: slideIn 0.3s ease;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .message.user {
+      background: var(--user-msg);
+      align-self: flex-end;
+      border-bottom-right-radius: 4px;
+    }
+
+    .message.bot {
+      background: var(--bot-msg);
+      align-self: flex-start;
+      border-bottom-left-radius: 4px;
+    }
+
+    .timestamp {
+      font-size: 11px;
+      color: var(--text-light);
+      margin-top: 3px;
+      text-align: right;
+    }
+
+    .typing {
+      font-style: italic;
+      color: gray;
+      font-size: 14px;
+      margin: 5px 10px;
+      align-self: flex-start;
+    }
+
+    .input-area {
+      display: flex;
+      border-top: 1px solid #e2e8f0;
+      padding: 10px;
+      background: white;
+    }
+
+    input {
+      flex: 1;
+      border: 1px solid #cbd5e1;
+      border-radius: 20px;
+      padding: 10px 15px;
+      font-size: 15px;
+      outline: none;
+      transition: 0.2s;
+    }
+
+    input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 4px rgba(37, 99, 235, 0.3);
+    }
+
+    button {
+      margin-left: 10px;
+      background: var(--primary);
+      border: none;
+      color: white;
+      border-radius: 50%;
+      width: 42px;
+      height: 42px;
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: 0.2s;
+    }
+
+    button:hover {
+      background: #1d4ed8;
+      transform: scale(1.05);
+    }
+  </style>
+</head>
+<body>
+  <div class="chat-container">
+    <div class="header">
+      <img src="https://cdn-icons-png.flaticon.com/512/4712/4712035.png" alt="bot-icon" />
+      AI Customer Support Assistant
+    </div>
+
+    <div class="chat-box" id="chat-box"></div>
+
+    <div class="input-area">
+      <input type="text" id="user-input" placeholder="Type your message..." />
+      <button id="send-btn">➤</button>
+    </div>
+  </div>
+
+  <script>
+    const sendBtn = document.getElementById('send-btn');
+    const userInput = document.getElementById('user-input');
+    const chatBox = document.getElementById('chat-box');
+
+    //Global session variable
+    let sessionId = null;
+
+    async function sendMessage() {
+      const query = userInput.value.trim();
+      if (!query) return;
+
+      // Adding user message
+      addMessage(query, 'user');
+      userInput.value = '';
+
+      // Typing animation
+      const typing = document.createElement('div');
+      typing.className = 'typing';
+      typing.textContent = 'Bot is typing...';
+      chatBox.appendChild(typing);
+      chatBox.scrollTop = chatBox.scrollHeight;
+
+      try {
+        // Sending both query + session_id (if available)
+        const response = await fetch('http://localhost:8000/chat', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ query, session_id: sessionId })
+});
+
+
+        const data = await response.json();
+        chatBox.removeChild(typing);
+
+        // Storing session ID for future requests
+        if (data.session_id) {
+          sessionId = data.session_id;
+        }
+
+        addMessage(data.reply, 'bot');
+      } catch (error) {
+        chatBox.removeChild(typing);
+        addMessage("⚠️ Error connecting to server.", 'bot');
+      }
+    }
+
+    function addMessage(text, sender) {
+      const msgDiv = document.createElement('div');
+      msgDiv.className = `message ${sender}`;
+      msgDiv.textContent = text;
+
+      const time = document.createElement('div');
+      time.className = 'timestamp';
+      time.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+      msgDiv.appendChild(time);
+      chatBox.appendChild(msgDiv);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    sendBtn.addEventListener('click', sendMessage);
+    userInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') sendMessage();
+    });
+  </script>
+</body>
+</html>
