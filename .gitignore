@@ -49,3 +49,4 @@ node_modules/
 
 # End of .gitignore
 
+backend/.env
