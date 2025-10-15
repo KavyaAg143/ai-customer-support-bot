@@ -1,8 +1,5 @@
 fastapi
-uvicorn[standard]
-sqlalchemy
-alembic
+uvicorn
+transformers
+torch
 pydantic
-python-dotenv
-openai
-httpx

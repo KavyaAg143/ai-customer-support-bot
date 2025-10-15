@@ -3,7 +3,7 @@ from datetime import datetime
 
 DB_NAME = "chat_sessions.db"
 
-# Create the database table if it doesn't exist
+# Creating the database table if it doesn't exist
 def init_db():
     conn = sqlite3.connect(DB_NAME)
     cursor = conn.cursor()

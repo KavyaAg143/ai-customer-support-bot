@@ -1,43 +1,91 @@
-# ai-customer-support-bot
-AI Customer Support Bot — simulate support interactions (FAQs, escalation).
+## AI Customer Support Bot
 
+An AI-powered chatbot that simulates real-world customer support interactions using FastAPI, Hugging Face LLM, and a simple frontend chat interface.  
+It can handle FAQs, retain previous conversation context, and simulate escalation to a human agent when needed.
 
-## Overview
-This project simulates a real-world **AI-powered customer support chatbot** that automatically answers user queries, remembers previous interactions, and escalates unresolved cases.  
-It combines rule-based logic, LLM-powered responses, and contextual memory — all accessible via a FastAPI backend and a modern web chat interface.
+## Project Overview
 
-
+This project demonstrates how AI can be used to automate customer support systems while maintaining a human-like conversational experience.  
+It integrates a Lightweight Language Model (LLM) for intelligent responses and supports memory-based context tracking.
 
 ## Objectives
-- Automate FAQs using AI
-- Maintain chat context using memory & database
-- Simulate escalation to a human agent
-- Provide an intuitive frontend interface
+- Simulate AI-driven customer support
+- Maintain contextual memory between messages
+- Handle FAQ-based queries
+- Escalate to human agent when AI cannot assist
+- Provide a simple and responsive frontend UI
+
+##  Tech Stack
+
+| Component | Technology Used |
+|------------|----------------|
+| Backend | FastAPI (Python) |
+| AI Model | Microsoft DialoGPT-small (Hugging Face Transformers) |
+| Frontend | HTML, CSS, JavaScript |
+| Database | SQLite for chat history |
+| Environment | Python Virtual Environment (venv) |
 
 
+##  How to Run Locally
 
-## Tech Stack
-- Frontend: HTML, CSS, JavaScript  
-- Backend: FastAPI (Python)  
-- Database: SQLite  
-- AI Model: DialoGPT (Hugging Face Transformers)  
+### Step 1: Clone the Repository
+git clone https://github.com/KavyaAg143/ai-customer-support-bot.git
+cd ai-customer-support-bot
+### Step 2: Setup Backend
+cd backend
+python -m venv venv
+venv\Scripts\activate   
+pip install -r requirements.txt
+uvicorn main:app --reload
+The backend will start at:
+http://127.0.0.1:8000
+### Step 3: Open Frontend
+Open the file:
+frontend/index.html in your browser.
+
+## Features
+- AI-Powered Conversations using DialoGPT
+- FAQ Handling for order, payment, refund, etc.
+- Contextual Memory to remember past user queries
+- Escalation Simulation when AI cannot answer
+- Frontend Chat UI for real-time interaction
+- REST API Integration (FastAPI endpoints)
+
+## Prompt Documentation
+The AI model uses a dynamic prompt to generate natural replies.
+
+Prompt Template:
+Customer: {user_query}
+Agent:
+
+Example:
+Customer: Tell me about your services
+Agent:
+Generated Response (Example):
+We offer order tracking, product replacement, refund assistance, and customer feedback support.
+
+Model Used:
+microsoft/DialoGPT-small via Hugging Face Transformers (pipeline("text-generation"))
+
+## Folder Structure
+ai-customer-support-bot/
+│
+├── backend/
+│   ├── main.py              # FastAPI backend with AI integration
+│   ├── database.py          # Session tracking logic
+│   ├── requirements.txt     # Dependencies
+│
+├── frontend/
+│   └── index.html           # Chat UI interface
+│
+├── README.md
+└── .gitignore
+
+## Demo Video
+Demo Link (Google Drive): https://drive.google.com/file/d/1YkCM76UuY0cq4c-MUl-hQg5sxMPh3npB/view?usp=drive_link
 
 
+## Conclusion
+This project showcases an AI-driven Customer Support Bot capable of handling customer FAQs, remembering conversations, and simulating escalation — all built with FastAPI and an integrated LLM.
 
-##  Features
-- Handles FAQs (cancellation, refund, delivery, payment, etc.)  
-- Uses LLM for open-ended queries 
-- Maintains context across chats  
-- Remembers previous session messages 
-- Offers escalation simulation
-- Works fully offline (no OpenAI key required)  
-
-
-
-## Architecture
-
-User → Frontend (HTML/JS)
-     → Backend (FastAPI)
-         → Database (SQLite)
-         → LLM (Hugging Face: DialoGPT)
-         
+Developed by: Kavya Agarwal
